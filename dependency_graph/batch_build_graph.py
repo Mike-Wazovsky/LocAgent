@@ -8,7 +8,7 @@ import subprocess
 import torch.multiprocessing as mp
 import os.path as osp
 from datasets import load_dataset
-from dependency_graph.build_graph import build_graph, VERSION
+from build_graph import build_graph, VERSION
 from util.benchmark.setup_repo import setup_repo
 
 
@@ -47,7 +47,9 @@ def run(rank, repo_queue, repo_path, out_path,
 
         print(f'[{rank}] Start process {repo_name}')
         try:
+            print(repo_dir)
             G = build_graph(repo_dir, global_import=True)
+            print(f"Graph: {G}")
             with open(output_file, 'wb') as f:
                 pickle.dump(G, f)
             print(f'[{rank}] Processed {repo_name}')

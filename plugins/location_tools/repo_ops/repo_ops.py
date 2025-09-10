@@ -38,6 +38,9 @@ from plugins.location_tools.utils.util import (
 from util.benchmark.setup_repo import setup_repo
 import subprocess
 import logging
+
+global MY_OWN_DP_GRAPH
+
 logger = logging.getLogger(__name__)
 
 CURRENT_ISSUE_ID: str | None = None
@@ -51,6 +54,51 @@ DP_GRAPH_DEPENDENCY_SEARCHER: RepoDependencySearcher | None = None
 DP_GRAPH: nx.MultiDiGraph | None = None
 
 REPO_SAVE_DIR: str | None = None
+
+
+def my_set_current_issue(instance_id: str, repo_dir: str, split: str = "test", rank=0):
+    global CURRENT_ISSUE_ID, CURRENT_INSTANCE
+    global ALL_FILE, ALL_CLASS, ALL_FUNC
+    assert instance_id
+
+    CURRENT_ISSUE_ID = instance_id
+    CURRENT_INSTANCE = get_meta_data(CURRENT_ISSUE_ID, "princeton-nlp/SWE-bench_Verified", split)
+
+    global REPO_SAVE_DIR
+    # Generate a temperary folder and add uuid to avoid collision
+    REPO_SAVE_DIR = os.path.join('playground', str(uuid.uuid4()))
+    # assert playground doesn't exist
+    assert not os.path.exists(REPO_SAVE_DIR), f"{REPO_SAVE_DIR} already exists"
+    # create playground
+    os.makedirs(REPO_SAVE_DIR)
+
+    # setup graph traverser
+    global DP_GRAPH_ENTITY_SEARCHER, DP_GRAPH_DEPENDENCY_SEARCHER, DP_GRAPH
+    graph_index_file = f"{GRAPH_INDEX_DIR}/{CURRENT_ISSUE_ID}.pkl"
+    if not os.path.exists(graph_index_file):
+        try:
+            print("GRAPH_INDEX_DIR: ", GRAPH_INDEX_DIR)
+            print("repo_dir: ", repo_dir)
+            os.makedirs(GRAPH_INDEX_DIR, exist_ok=True)
+            G = build_graph(repo_dir, global_import=True)
+            with open(graph_index_file, 'wb') as f:
+                pickle.dump(G, f)
+            logging.info(f'[{rank}] Processed {CURRENT_ISSUE_ID}')
+        except Exception as e:
+            logging.error(f'[{rank}] Error processing {CURRENT_ISSUE_ID}: {e}')
+    else:
+        G = pickle.load(open(graph_index_file, "rb"))
+
+    DP_GRAPH_ENTITY_SEARCHER = RepoEntitySearcher(G)
+    DP_GRAPH_DEPENDENCY_SEARCHER = RepoDependencySearcher(G)
+    DP_GRAPH = G
+
+    ALL_FILE = DP_GRAPH_ENTITY_SEARCHER.get_all_nodes_by_type(NODE_TYPE_FILE)
+    ALL_CLASS = DP_GRAPH_ENTITY_SEARCHER.get_all_nodes_by_type(NODE_TYPE_CLASS)
+    ALL_FUNC = DP_GRAPH_ENTITY_SEARCHER.get_all_nodes_by_type(NODE_TYPE_FUNCTION)
+
+    logging.debug(f'Rank = {rank}, set CURRENT_ISSUE_ID = {CURRENT_ISSUE_ID}')
+
 
 def set_current_issue(instance_id: str = None, 
                       instance_data: dict = None,
@@ -142,8 +190,12 @@ def get_graph_dependency_searcher() -> RepoDependencySearcher:
     global DP_GRAPH_DEPENDENCY_SEARCHER
     return DP_GRAPH_DEPENDENCY_SEARCHER
 
+# def init_graph(path: str):
+#
 
 def get_graph():
+    # assert MY_OWN_DP_GRAPH is not None
+    # return MY_OWN_DP_GRAPH
     global DP_GRAPH
     assert DP_GRAPH is not None
     return DP_GRAPH
