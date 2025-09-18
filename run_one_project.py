@@ -535,11 +535,11 @@ if __name__ == "__main__":
 
     # read issue_text
     # TODO: ВЕРНИ КАК БЫЛО
-    # issue_text = _read_issue_text(args)
-    issue_text = django_issue
+    issue_text = _read_issue_text(args)
+    # issue_text = django_issue
 
     # fix directory indexes
-    graph_dir_path = _ensure_dir_env("GRAPH_INDEX_DIR", _graph_dir_default())
+    graph_dir_path = _ensure_dir_env("GRAPH_INDEX_DIR", Path("index_data") / "local_run" / f"graph_index_{GRAPH_VERSION}")
     bm25_dir_path  = _ensure_dir_env("BM25_INDEX_DIR", Path("index_data") / "local_run" / "BM25_index")
     logging.info("GRAPH_INDEX_DIR=%s", graph_dir_path)
     logging.info("BM25_INDEX_DIR=%s", bm25_dir_path)
