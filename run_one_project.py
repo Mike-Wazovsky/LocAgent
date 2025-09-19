@@ -534,7 +534,7 @@ if __name__ == "__main__":
         sys.exit(2)
 
     # read issue_text
-    # TODO: ВЕРНИ КАК БЫЛО
+
     issue_text = _read_issue_text(args)
     # issue_text = django_issue
 

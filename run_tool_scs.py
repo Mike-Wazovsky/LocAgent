@@ -44,7 +44,6 @@ def main() -> int:
     parser.add_argument("--repo_dir", required=True, help="Absolute path to the local repository")
     parser.add_argument("--force_rebuild_graph", action="store_true", help="Rebuild graph index even if file exists")
 
-    parser.add_argument("--model", required=False, default="gpt-4o", help="Model name compatible with litellm")
     parser.add_argument("--timeout_sec", type=int, default=900)
     parser.add_argument("--stdout_only", action="store_true")
 
