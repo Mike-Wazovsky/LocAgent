@@ -620,7 +620,7 @@ if __name__ == "__main__":
         new_base_dir = base_dir
         while os.path.exists(base_dir):
             i += 1
-            new_base_dir = base_dir + f"-{i}"
+            new_base_dir = base_dir / f"{i}"
         base_dir = new_base_dir
         logging.info("\t results and stats would be stored in %s", base_dir)
     base_dir.mkdir(parents=True, exist_ok=True)
