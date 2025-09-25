@@ -187,5 +187,7 @@ wandb/
 # jbr
 .python-version
 env.properties
+playground
+index-data
 swe-bench-indexes
 swe-bench-result*
