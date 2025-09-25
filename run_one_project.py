@@ -612,23 +612,31 @@ if __name__ == "__main__":
 
     # Пишем JSON в фиксированную директорию
     # base_dir = Path("swe-bench-result") / instance_id
-    base_dir = Path("swe-bench-result") / RESULTS_DIR / instance_id
-    if os.path.exists(base_dir):
-        logging.info("[locAgent] run_one_project.py: Directory %s already exists; ", base_dir)
-        base_dir = Path("swe-bench-result") / RESULTS_DIR / (instance_id + "-" + datetime.now().strftime("%Y%m%d_%H%M%S"))
-        i = 0
-        new_base_dir = base_dir
-        while os.path.exists(base_dir):
-            i += 1
-            new_base_dir = base_dir / f"{i}"
-        base_dir = new_base_dir
-        logging.info("\t results and stats would be stored in %s", base_dir)
-    base_dir.mkdir(parents=True, exist_ok=True)
+    # base_dir = Path("swe-bench-result") / RESULTS_DIR / instance_id
+    base_dir = RESULTS_DIR
+    if not os.path.exists(base_dir):
+        logging.error("ERROR: directory %s doesn't exist", base_dir)
+        base_dir.mkdir(parents=True, exist_ok=True)
+    logging.info("[locAgent] Directory for stats and result %s", base_dir)
+    base_dir = Path(base_dir)
+
+    # if os.path.exists(base_dir):
+    #     logging.info("[locAgent] run_one_project.py: Directory %s already exists; ", base_dir)
+    #     base_dir = Path("swe-bench-result") / RESULTS_DIR / (instance_id + "-" + datetime.now().strftime("%Y%m%d_%H%M%S"))
+    #     i = 0
+    #     new_base_dir = base_dir
+    #     while os.path.exists(base_dir):
+    #         i += 1
+    #         new_base_dir = base_dir / f"{i}"
+    #     base_dir = new_base_dir
+    #     logging.info("\t results and stats would be stored in %s", base_dir)
+    # base_dir.mkdir(parents=True, exist_ok=True)
 
     ts = int(time.time())
 
     # --- файл со статистикой ---
-    stat_path = (base_dir / f"locagent-stat-{ts}.json").expanduser().resolve()
+    # stat_path = (base_dir / f"locagent-stat-{ts}.json").expanduser().resolve()
+    stat_path = (base_dir / f"locagent-stat.json").expanduser().resolve()
     stat_payload = {
         "final_output": final_output,
         "usage": usage,
@@ -642,7 +650,8 @@ if __name__ == "__main__":
         logging.error("Failed to write stat file: %s", e)
 
     # --- файл с финальным результатом ---
-    result_path = (base_dir / f"locagent-result-{ts}.json").expanduser().resolve()
+    # result_path = (base_dir / f"locagent-result-{ts}.json").expanduser().resolve()
+    result_path = (base_dir / f"locagent-result.json").expanduser().resolve()
     result_payload = {
         "final_output": final_output,
         "timestamp": ts,
