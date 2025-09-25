@@ -183,3 +183,9 @@ sft/
 config.toml
 unsloth_compiled_cache/
 wandb/
+
+# jbr
+.python-version
+env.properties
+swe-bench-indexes
+swe-bench-result*
